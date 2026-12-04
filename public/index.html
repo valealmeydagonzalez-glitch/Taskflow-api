@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow - Gestor Full Stack</title>
+    <!-- Hoja de estilos externa -->
+    <link rel="stylesheet" href="styles.css">
+    <!-- Librería para el confeti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+
+    <div class="wrapper">
+        <div class="container" id="main-container">
+            
+            <!-- SECCIÓN DE AUTENTICACIÓN -->
+            <div id="auth-section">
+                <div class="auth-header">
+                    <h2 id="auth-title">¡Bienvenido de nuevo!</h2>
+                    <p id="auth-subtitle">Ingresa tus credenciales para administrar tus tareas</p>
+                </div>
+
+                <div class="auth-tabs">
+                    <button type="button" class="tab-btn active" id="tab-login" onclick="cambiarTab(false)">Iniciar Sesión</button>
+                    <button type="button" class="tab-btn" id="tab-register" onclick="cambiarTab(true)">Registrarse</button>
+                </div>
+
+                <div id="auth-form-container" class="auth-form-animated">
+                    <div class="input-group">
+                        <label>Correo Electrónico</label>
+                        <input type="email" id="email" placeholder="tucorreo@ejemplo.com" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Contraseña</label>
+                        <input type="password" id="password" placeholder="••••••••" required>
+                    </div>
+                    <button type="button" id="auth-btn" class="btn-primary" onclick="manejarAuth()">Ingresar</button>
+                </div>
+            </div>
+
+            <!-- SECCIÓN DE LA APLICACIÓN -->
+            <div id="app-section" class="hidden">
+                <div class="app-header-flex">
+                    <h2>🌟 Mi Panel Pro</h2>
+                    <button type="button" class="btn-logout" onclick="cerrarSesionConEstilo()">Cerrar Sesión 🚪</button>
+                </div>
+
+                <!-- Badge de Rol y Usuario -->
+                <div id="user-role-badge" class="role-badge"></div>
+
+                <!-- Widget de API Externa -->
+                <div id="external-tip-box" class="external-tip-box">
+                    <div class="external-tip-header">
+                        <span id="external-tip-text">Cargando consejo...</span>
+                        <button type="button" class="external-tip-btn" onclick="cargarConsejoExterno()">Nuevo tip</button>
+                    </div>
+                    <small id="external-tip-source" class="external-tip-source"></small>
+                </div>
+
+                <!-- Barra de Filtros -->
+                <div id="filters-bar" class="filters-bar">
+                    <select id="filter-status" class="filter-select" onchange="renderizarTareas()">
+                        <option value="all">Todas las tareas</option>
+                        <option value="pending">Pendientes</option>
+                        <option value="completed">Completadas</option>
+                    </select>
+
+                    <select id="filter-priority" class="filter-select" onchange="renderizarTareas()">
+                        <option value="all">Toda prioridad</option>
+                        <option value="alta">Alta</option>
+                        <option value="media">Media</option>
+                        <option value="baja">Baja</option>
+                    </select>
+
+                    <label id="admin-all-wrapper" class="admin-all-wrapper">
+                        <input type="checkbox" id="filter-admin-all" onchange="cargarTareas()"> Ver todas (Admin)
+                    </label>
+                </div>
+
+                <div id="congrats-banner">
+                    🎉 ¡Increíble trabajo! Has completado todas tus tareas pendientes. ¡Eres imparable! 🚀
+                </div>
+
+                <form id="task-form" onsubmit="guardarTarea(event)" style="margin-top: 10px;">
+                    <input type="hidden" id="editing-task-id" value="">
+                    <input type="hidden" id="editing-task-completed" value="0">
+                    
+                    <div class="input-group">
+                        <input type="text" id="task-title" placeholder="¿Qué tarea increíble harás hoy?" required>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <div class="input-group" style="flex: 2; margin-bottom: 0;">
+                            <textarea id="task-desc" placeholder="Detalles..." rows="1" style="height: 45px; resize: none;"></textarea>
+                        </div>
+                        <div class="input-group" style="flex: 1; margin-bottom: 0;">
+                            <select id="task-priority">
+                                <option value="baja">Baja 🟢</option>
+                                <option value="media" selected>Media 🟡</option>
+                                <option value="alta">Alta 🔴</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" id="task-submit-btn" class="btn-primary" style="margin-top: 12px;">Añadir Tarea</button>
+                    <button type="button" id="task-cancel-btn" class="btn-primary btn-cancel" onclick="cancelarEdicion()">Cancelar Edición</button>
+                </form>
+
+                <div id="tasks-container"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        function cambiarTab(registrarse) {
+            isRegistering = registrarse;
+            if (typeof reproducirSonido === 'function') reproducirSonido('click');
+
+            const tabLogin = document.getElementById('tab-login');
+            const tabRegister = document.getElementById('tab-register');
+            const authTitle = document.getElementById('auth-title');
+            const authSubtitle = document.getElementById('auth-subtitle');
+            const authBtn = document.getElementById('auth-btn');
+            const formContainer = document.getElementById('auth-form-container');
+
+            formContainer.classList.remove('auth-form-animated');
+            void formContainer.offsetWidth;
+            formContainer.classList.add('auth-form-animated');
+
+            if (isRegistering) {
+                tabRegister.classList.add('active');
+                tabLogin.classList.remove('active');
+                authTitle.textContent = 'Crea tu cuenta 🚀';
+                authSubtitle.textContent = 'Regístrate para empezar a organizar tus pendientes';
+                authBtn.textContent = 'Registrarse';
+                authBtn.style.background = '#10b981';
+            } else {
+                tabLogin.classList.add('active');
+                tabRegister.classList.remove('active');
+                authTitle.textContent = '¡Bienvenido de nuevo! 👋';
+                authSubtitle.textContent = 'Ingresa tus credenciales para administrar tus tareas';
+                authBtn.textContent = 'Ingresar';
+                authBtn.style.background = '#6366f1';
+            }
+        }
+    </script>
+</body>
+</html>
